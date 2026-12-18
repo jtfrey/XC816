@@ -53,7 +53,7 @@ Opcodes adopt a partitioning scheme whereby the number of leading 0 bits (from t
 | `00000001` | Return from subroutine    |
 | `00000000` | Halt                      |
 
-Clearly each class has an increasingly smaller complement of opcodes (instructions) available, with data movement being the most flexible of the classes.
+Clearly each class has a decreasing number of opcodes (instructions) available, with data movement being the most flexible of the classes.
 
 ### 16- vs. 8-bit
 
