@@ -14,13 +14,13 @@ A complement of general-purpose registers is desirable, with as much symmetry as
 
 ### Registers
 
-With just 8 bits in an opcode and a mandate for symmetry and breadth, the choice was made to provision four general-purpose registers (referenced as a 2-bit field).  The bulk of instructions must reference at least one register, which leaves 6 bits for the operation and embedded operands.
+With just 8 bits in an opcode and a mandate for symmetry and breadth, the choice was made to provision four general-purpose registers (referenced as a 2-bit bitfield).  The bulk of instructions must reference at least one register, which leaves 6 bits for the operation and embedded operands.
 
 - 4 x 16-bit general-purpose registers (`R0`…`R3`)
 - 1 x 16-bit program counter (`PC`)
 - 1 x 8-bit status flags (`FLAGS`)
 
-Consider an instruction that adds the value of register `R1` to `R0` and writes the result back to `R0`.  Including a reference to both registers in the opcode would consume 50% of the available bits.  Symmetry would be nice, but it's just not feasible in this case.  The compromise adopted is to make `R0` the implicit destination and an operand for addition:
+Consider an instruction that adds the value of register `R1` to `R0` and writes the result back to `R0`.  Including a reference to both registers in the opcode would consume 50% of the available bits.  Symmetry would be nice, but it's just not feasible in this case.  The compromise adopted is to make `R0` an implicit destination and operand in the addition:
 
 ```
 ADC      R0, R2    ; R0 + R2 → R0
@@ -35,4 +35,35 @@ In essence, the general-purpose `R0` acts as the *accumulator* for arithmetic an
 |        `R2`        |        `SP`        | Stack pointer                       |
 |        `R3`        |        `L`         | Linking (subroutine return address) |
 
-In some instances `R0` as an explicit operand would produce an instruction of little use:  `AND R0,R0` and `OR R0,R0` do not alter the value of the register and `XOR R0,R0` zeroes it.  In these cases the bit field `00` could instead equate with an immediate mode operand:  `AND R0, #0xF000`.
+In some instances `R0` as an explicit operand would produce an instruction of little use:  `AND R0,R0` and `OR R0,R0` do not alter the value of the register and `XOR R0,R0` zeroes it.  In these cases the register reference bit field `00` could instead equate with an immediate mode operand:  `AND R0, #0xF000`.
+
+### Opcode layout
+
+Opcodes adopt a partitioning scheme whereby the number of leading 0 bits (from the MSB) indicate the class of instruction:
+
+| Format     | Type                      |
+| :--------- | :------------------------ |
+| `1.......` | Data movement             |
+| `01......` | Arithmetic                |
+| `001.....` | Bitwise logic             |
+| `0001....` | Bitshift                  |
+| `00001...` | Conditional branch        |
+| `000001..` | Unconditional branch      |
+| `0000001.` | Carry flag clear/exchange |
+| `00000001` | Return from subroutine    |
+| `00000000` | Halt                      |
+
+Clearly each class has an increasingly smaller complement of opcodes (instructions) available, with data movement being the most flexible of the classes.
+
+### 16- vs. 8-bit
+
+The first four classes all include a single bit that selects operation on 16-bits or 8-bits, with the latter affecting only the least-significant byte (LSB) of a register.  For example:
+
+```
+                   ; R0 = 0x1234, R2 = 0xF00F
+AND.B  R0, R2      ; 0x34 & 0x0F = 0x04 → R0.LSB
+AND    R0, R2      ; 0x1204 & 0xF00F = 0x1004 → R0
+```
+
+
+
