@@ -6,11 +6,11 @@ The lore behind the Apple II is so extensive that despite my history with those 
 
 Having spent a fair amount of free time familiarizing myself with ancient CPUs, writing emulators, and inventing my own ISAs, that revelation presented me with an interesting side quest:  could I create a 16-bit ISA and implement an emulator on the WD65C816SXB single-board computer?
 
-## Design goals
+## ISA design goals
 
 First and foremost, the ISA should be compact:  a fair breadth of instruction types and addressing modes in an 8-bit structured opcode format.  Instructions which include data (e.g. immediate mode) will embed operands inline, but the number of such instructions will be minimized.  Despite the ISA's targeting 16-bit, operations at the granularity of a single byte should be present.
 
-A complement of general-purpose registers is desirable, with as much symmetry as possible in their use.  A 16-bit address space is a good fit (with the possibility for banking to make more than 64 KiB available).  Memory-mapped i/o obviates the need for dedicated instructions within the ISA.
+A complement of general-purpose registers is desirable, with as much symmetry as possible in their use.  A 16-bit address space matches with the 16-bit nature of the CPU.
 
 ### Registers
 
@@ -57,7 +57,7 @@ Clearly each class has a decreasing number of opcodes (instructions) available, 
 
 ### 16- vs. 8-bit
 
-The first four classes all include a single bit that selects operation on 16-bits or 8-bits, with the latter affecting only the least-significant byte (LSB) of a register.  For example:
+The first four classes' opcodes all include a single bit that selects operation on 16- or 8-bits, with the latter mode affecting only the least-significant byte (LSB) of a register.  For example:
 
 ```
                    ; R0 = 0x1234, R2 = 0xF00F
@@ -65,5 +65,99 @@ AND.B  R0, R2      ; 0x34 & 0x0F = 0x04 → R0.LSB
 AND    R0, R2      ; 0x1204 & 0xF00F = 0x1004 → R0
 ```
 
+## System design goals
 
+Beyond the implementation of the ISA as a virtual CPU on the WD65C816, using it as the basis for a full system design is also fun.  An emulator written in C with I/O subsystems, etc., was the goal.
 
+### Memory layout
+
+The 16-bit address bus makes a 64 KiB memory space possible.  The ISA has no I/O instructions or alternative buses for it:  all interaction with hardware devices is via the common address and data bus.  Given any address on the bus, only one device should enable and read/write data from/to the bus; the system is constructed with logic that decodes addresses into mutually-exclusive chip-enable signals.
+
+In this reference system, the address space is partitioned as:
+
+```
+$0000 _______________________________________
+     |                                       |
+     |               BOOTROM                 |
+     |                                       |
+     |                                       |
+$2000|———————————————————————————————————————|
+     |         |         |         |         |
+     | BANK1.0 | BANK1.1 | BANK1.2 | BANK1.3 |
+     |         |         |         |         |
+     |         |         |         |         |
+$4000|———————————————————————————————————————|
+     |         |         |         |         |
+     | BANK2.0 | BANK2.1 | BANK2.2 | BANK2.3 |
+     |         |         |         |         |
+     |         |         |         |         |
+$6000|———————————————————————————————————————|
+     |         |         |         |         |
+     | BANK3.0 | BANK3.1 | BANK3.2 | BANK3.3 |
+$7000|———————————————————————————————————————|
+     |           Kernel/stack RAM            |
+$7800|———————————————————————————————————————|
+     |           I/O and peripherals         |
+$8000|———————————————————————————————————————|
+     |                                       |
+     |                                       |
+     |               32 KiB RAM              |
+
+     :                                       :
+
+     |                                       |
+$FFFF|_______________________________________|
+```
+
+The 2 KiB of I/O and peripheral addresses is partitioned as follows:
+
+```
+$7800 _______________________________________
+     |                                       |
+     |      Peripheral/expansion slot 1      |  (BASIO subsystem)
+$7900|———————————————————————————————————————|
+     |                                       |
+     |      Peripheral/expansion slot 2      |
+$7A00|———————————————————————————————————————|
+     |                                       |
+     |      Peripheral/expansion slot 3      |
+$7B00|———————————————————————————————————————|
+     |                                       |
+     |      Peripheral/expansion slot 4      |
+$7C00|———————————————————————————————————————|
+     |                                       |
+     |                                       |
+     |          Text output display          |
+     |                adapter                |
+     |                                       |
+     |                                       |
+     |                                       |
+     |                                       |
+$7FFF|_______________________________________|
+```
+
+The text output display adapter consists primarily of a 40 x 24 character array.  A collection of standard devices (keyboard, bank select, hardware-assisted multiplier) comprising the BASic I/O subsystem (BASIO) can be present in any of the four expansion slots, but will by default be situated in slot 1.
+
+The CPU boots with the program counter (PC) and all four general-purpose registers initialized to `$0000`.  Execution will begin at that address, so situating the boot code at the bottom of memory is obvious.  This inverts the 6502/65C816 schema wherein ROM code and boot vectors exist at the top of the address space (zero-page addressing modes mandated this).  With RAM placed at the top of the address space and `R2`/`SP` starting as `$0000`, the pre-decrement indirect store-to-memory instruction
+
+```
+STO.B  -[SP],R0
+```
+
+places the LSB of `R0` at `$FFFF`.  Thus, the stack is situated by default at the top of RAM, building downward.
+
+The 2 KiB of kernel RAM at `$7000` can be setup by the boot code to have a separate kernel stack building down from `$7800`.  The software-switchable banks between that RAM and the boot code could contain ROM or RAM modules, so consider the situation where an 8 KiB RAM module is mapped to BANK3, with the BANK3 low-order select bit associated with address pin A12 on the module:  setting/clearing that bit changes which segment of 4 KiB is accessible at `$6000`…`$6FFF`.  Unique stacks/heaps could be quickly switched with a single change to the bank select:
+
+```
+Bank
+Select:   0b00......          0b01......                             HM6264
+$6000|———————————————————————————————————————|          $0000  ___________________
+     |      Kernel       |      User         |           ^    |                   |
+     |      Stack/Heap   |      Stack/Heap   |                |   Kernel          |
+$7000|———————————————————————————————————————|                |   Stack/Heap      |
+                                                        $0FFF |___________________|
+                                                        $1000 |                   |
+                                                         ^    |   User            |
+                                                              |   Stack/Heap      |
+                                                        $1FFF |___________________|
+```
