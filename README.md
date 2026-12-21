@@ -22,7 +22,7 @@ $318: 00                RTN           ; Return to 6502 mode
 ;
 ; End SWEET16 machine code
 ;
-$319: 4C 00 20          JMP 4000      ; Jump to the code copied from B800 -> 4000
+$319: 4C 00 40          JMP 4000      ; Jump to the code copied from B800 -> 4000
   :
 ```
 
