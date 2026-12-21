@@ -108,6 +108,38 @@ The latter is the same "trick" that Wozniak used to embed SWEET16 code within 65
 
 At some point a library of XC816 helper subroutines (e.g. text i/o using the WD65C816SXB ACIA or TIDE interfaces) callable from the XC816 context might be written; for now examining the emulator's direct page variables and any data written to memory by the XC816 program must suffice.
 
+```
+                        JSR     XC816_INLINE                ; execute our emulator
+;
+; Begin XC816 machine code
+;
+ .BYTE  $D0         ;              ZERO    R0                ; accumulator will hold product
+ .BYTE  $C1 $18 $00 ;              LD      R1, #24           ; multiplier
+ .BYTE  $C2 $D2 $04 ;              LD      R2, #1234         ; multiplicand
+ .BYTE  $02         ;              CLC
+ .BYTE  $1D         ; LOOP:        ROR     R1                ; with CLC, do an LSR (bit 0 -> Carry)
+ .BYTE  $0D $04     ;              BR.CC   NEXT (+4)
+ .BYTE  $02         ;              CLC
+ .BYTE  $69         ;              ADC     R0, R1            ; add shifted multiplicand to accumulator
+ .BYTE  $09 $08     ;              BR.CS   OVERFLOW (+8)     ; on Carry, the product is > 16 bits allows
+ .BYTE  $1A         ; NEXT:        ROL     R2                ; Carry is guaranteed to be clear; multiplicand *= 2
+ .BYTE  $09 $05     ;              BR.CS   OVERFLOW (+5)     ; if the multiplicand is > 16 bits, we're also done
+ .BYTE  $E5         ;              TST     R1                ; set N/Z status flags using value in R1
+ .BYTE  $0C $F3     ;              BR.NE   LOOP (-13)        ; Carry is still clear, so jump right to bit rotate
+ .BYTE  $06 $02     ;              BR      EXIT (+2)         ; R1 is zero, and that's our result code; jump to exit
+ .BYTE  $D1         ; OVERFLOW:    ZERO    R1                ; Set R1 to zero…
+ .BYTE  $71         ;              INC     R1                ; …then increment to 1, our result code code
+ .BYTE  $DC $00 $20 ; EXIT:        STO     $2000, R0         ; (Partial) product goes in $2000
+ .BYTE  $DD $02 $20 ;              STO     $2002, R1         ; Result code goes in $2002
+ .BYTE  $00         ;              HALT                      ; Exit the emulator
+;
+; End XC816 machine code
+;
+                        LDA     $2002
+                        BNE     OVERFLOW
+                         :
+```
+
 ## System design goals
 
 Beyond the implementation of the ISA as a virtual CPU on the WD65C816, using it as the basis for a full system design is also fun — and meets with Wozniak's thoughts on machine independence of such hypothetical ISAs.  An emulator written in C with I/O subsystems and greater sophistication than the WD65C816SXP affords was the goal.
