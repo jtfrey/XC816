@@ -65,6 +65,19 @@ AND.B  R0, R2      ; 0x34 & 0x0F = 0x04 → R0.LSB
 AND    R0, R2      ; 0x1204 & 0xF00F = 0x1004 → R0
 ```
 
+There is no mode-switching as on the 65C816, so there is no external state dissociated from the machine code.  Instructions that move 16-bit values to/from memory require an additional cycle versus their 8-bit counterparts, but all register-to-register and in-register instructions require similar cycle counts (e.g. an 8-bit addition still uses a 16-bit ALU).
+
+### The emulator
+
+The XC816 emulator for 65C816 consists of around 800 bytes of machine code.  There are two entry points for program execution:
+
+- `XC816` sets the emulator program counter to the address in the X register
+- `XC816_INLINE` sets the emulator program counter to the address following the `JSR` instruction that jumped to it
+
+The latter is the same "trick" that Wozniak used to embed SWEET16 code within 6502 programs.  When a `HALT` instruction is encountered the emulator returns to the caller.  Note that for `XC816_INLINE` the `HALT` instruction **must** be the final opcode in the program, so that the correct address — the byte before the native machine code — is synthesized for return from the subroutine.
+
+At some point a library of XC816 helper subroutines (e.g. text i/o using the WD65C816SXB ACIA or TIDE interfaces) callable from the XC816 context might be written; for now examining the emulator's direct page variables and any data written to memory by the XC816 program must suffice.
+
 ## System design goals
 
 Beyond the implementation of the ISA as a virtual CPU on the WD65C816, using it as the basis for a full system design is also fun.  An emulator written in C with I/O subsystems, etc., was the goal.
