@@ -83,21 +83,21 @@ $0000 _______________________________________
      |                                       |
 $2000|———————————————————————————————————————|
      |         |         |         |         |
-     | BANK1.0 | BANK1.1 | BANK1.2 | BANK1.3 |
+     | BANK1.0 | BANK1.1 | BANK1.2 | BANK1.3 |   Software-selectable banks via an
+     |         |         |         |         |   8-bit hardware register, e.g.
      |         |         |         |         |
+$4000|———————————————————————————————————————|       OPTBNKSEL = 0bCC0BB0AA
      |         |         |         |         |
-$4000|———————————————————————————————————————|
-     |         |         |         |         |
-     | BANK2.0 | BANK2.1 | BANK2.2 | BANK2.3 |
-     |         |         |         |         |
-     |         |         |         |         |
-$6000|———————————————————————————————————————|
-     |         |         |         |         |
+     | BANK2.0 | BANK2.1 | BANK2.2 | BANK2.3 |   Where bits AA are associated with
+     |         |         |         |         |   Bank 1, BB with Bank 2, and CC
+     |         |         |         |         |   with Bank 3.  Allows for a variety
+$6000|———————————————————————————————————————|   of schemes mixing ROM/RAM in low
+     |         |         |         |         |   memory.
      | BANK3.0 | BANK3.1 | BANK3.2 | BANK3.3 |
 $7000|———————————————————————————————————————|
      |           Kernel/stack RAM            |
 $7800|———————————————————————————————————————|
-     |           I/O and peripherals         |
+     |           I/O and peripherals         |   Memory-mapped hardware interfaces
 $8000|———————————————————————————————————————|
      |                                       |
      |                                       |
