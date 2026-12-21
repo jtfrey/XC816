@@ -86,7 +86,7 @@ At some point a library of XC816 helper subroutines (e.g. text i/o using the WD6
 
 ## System design goals
 
-Beyond the implementation of the ISA as a virtual CPU on the WD65C816, using it as the basis for a full system design is also fun.  An emulator written in C with I/O subsystems, etc., was the goal.
+Beyond the implementation of the ISA as a virtual CPU on the WD65C816, using it as the basis for a full system design is also fun — and meets with Wozniak's thoughts on machine independence of such hypothetical ISAs.  An emulator written in C with I/O subsystems and greater sophistication than the WD65C816SXP affords was the goal.
 
 ### Memory layout
 
