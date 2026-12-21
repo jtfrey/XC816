@@ -4,7 +4,13 @@ In sixth grade my classroom got an Apple IIgs; in junior high school there were 
 
 The lore behind the Apple II is so extensive that despite my history with those computers, late 2026 is when I first heard of SWEET16.  All pointer and integer arithmetic in 16-bits requires multiple 8-bit 6502 opcodes to implement, and there was a significant-enough amount of it that it was just begging to be factored into subroutines.  Instead, Wozniak set aside 32 bytes of memory to act as "registers" and implemented an inline virtual CPU:  jump to a subroutine in ROM and the bytes following that `JSR` were treated as machine code.  The ROM in every Apple II effectively contained an emulator for a purely-virtual 16-bit processor.
 
-Having spent a fair amount of free time familiarizing myself with ancient CPUs, writing emulators, and inventing my own ISAs, that revelation presented me with an interesting side quest:  could I create a 16-bit ISA and implement an emulator on the WD65C816SXB single-board computer?
+In his BYTE article describing SWEET16 (and reproducing its source code) [^1] Wozniak ended by saying:
+
+> And as a final thought, the ultimate modification for those who do not use the 6502 processor would be to implement a version of SWEET16 for some other microprocessor design.  The idea of a low level interpretive processor can be fruitfully implemented for a number of purposes, and achieves a limited sort of machine independence for the interpretive execution strings. … I leave it to readers to explore further possibilities for SWEET16.
+
+Having spent a fair amount of free time familiarizing myself with ancient CPUs, writing emulators, and inventing my own ISAs, that revelation presented me with an interesting side quest:  could I create my own 16-bit ISA and implement an emulator on the WD65C816SXB single-board computer?
+
+[^1]: Wozniak, Stephen. "SWEET16: The 6502 Dream Machine." *BYTE*, vol. 2, no. 11, 1977, pp. 150-159.
 
 ## ISA design goals
 
