@@ -40,7 +40,7 @@ Having spent a fair amount of free time familiarizing myself with ancient CPUs, 
 
 First and foremost, the ISA should be compact:  a fair breadth of instruction types and addressing modes in an 8-bit structured opcode format.  Instructions which include data (e.g. immediate mode) will embed operands inline, but the number of such instructions will be minimized.  Despite the ISA's targeting 16-bit, operations at the granularity of a single byte should be present.
 
-A complement of general-purpose registers is desirable, with as much symmetry as possible in their use.  A 16-bit address space matches with the 16-bit nature of the CPU.  An [extensive data sheet](./XC816-ISA.md) for the ISA is summarized more briefly here.
+A complement of general-purpose registers is desirable, with as much symmetry as possible in their use.  A 16-bit address space matches with the 16-bit nature of the CPU.  An [extensive data sheet](./XC816-ISA.md) for the ISA is summarized in brief herein.
 
 ### Registers
 
@@ -143,7 +143,7 @@ At some point a library of XC816 helper subroutines (e.g. text i/o using the WD6
 
 Beyond the implementation of the ISA as a virtual CPU on the WD65C816, using it as the basis for a full system design is also fun — and meets with Wozniak's thoughts on machine independence of such hypothetical ISAs.  An emulator written in C with I/O subsystems and greater sophistication than the WD65C816SXP affords was the goal.
 
-Key aspects from the [notes on the system design](./XC816-SYSTEM.md) are summarized here.
+Key aspects from the [notes on the system design](./XC816-SYSTEM.md) are summarized below.
 
 ### Memory layout
 
