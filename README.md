@@ -128,7 +128,7 @@ $8000|————————————————————————�
 $FFFF|_______________________________________|
 ```
 
-The 2 KiB of I/O and peripheral addresses is partitioned as follows:
+The 2 KiB of I/O and peripheral address space is partitioned as follows:
 
 ```
 $7800 _______________________________________
