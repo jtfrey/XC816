@@ -2,7 +2,31 @@
 
 In sixth grade my classroom got an Apple IIgs; in junior high school there were a number of Apple II models available.  I learned Applesoft Basic and 6502 assembly on those machines and the Laser 128EX our family got one Christmas.
 
-The lore behind the Apple II is so extensive that despite my history with those computers, late 2026 is when I first heard of SWEET16.  All pointer and integer arithmetic in 16-bits requires multiple 8-bit 6502 opcodes to implement, and there was a significant-enough amount of it that it was just begging to be factored into subroutines.  Instead, Wozniak set aside 32 bytes of memory to act as "registers" and implemented an inline virtual CPU:  jump to a subroutine in ROM and the bytes following that `JSR` were treated as machine code.  The ROM in every Apple II effectively contained an emulator for a purely-virtual 16-bit processor.
+The lore behind the Apple II is so extensive that despite my history with those computers, late 2026 is when I first heard of SWEET16.  All pointer and integer arithmetic in 16-bits requires multiple 8-bit 6502 opcodes to implement, and there was a significant-enough amount of it that it was just begging to be factored into subroutines.  Instead, Wozniak set aside 32 bytes of zero-page memory to act as "registers" and implemented an inline virtual CPU:  jump to a subroutine in ROM and the bytes following that `JSR` were treated as machine code:
+
+```
+  :
+
+$307: 20 89 F6          JSR SW16      ; Execute inline SWEET16 code
+;
+; Begin SWEET16 machine code
+;
+$30A: 11 00 B8          SET R1, B800  ; Source address for copy
+$30D: 12 00 40          SET R2, 4000  ; Dest address for copy
+$310: 13 00 10          SET R3, 400   ; Word count for copy
+$313: 61        MLOOP   LDD @R1       ; R0 = *R1, R1 += 2
+$314: 72                STD @R2       ; *R2 = R0, R2 += 2
+$315: F3                DCR R3        ; Decrement 16-bit word count in R3
+$316: 07 FB             BNZ MLOOP     ; Loop until R3 == 0
+$318: 00                RTN           ; Return to 6502 mode
+;
+; End SWEET16 machine code
+;
+$319: 4C 00 20          JMP 4000      ; Jump to the code copied from B800 -> 4000
+  :
+```
+
+The ROM in every Apple II effectively contained an emulator for a purely-virtual 16-bit processor.
 
 In his BYTE article describing SWEET16 (and reproducing its source code) [^1] Wozniak ended by saying:
 
