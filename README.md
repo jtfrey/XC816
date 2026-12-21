@@ -127,10 +127,9 @@ At some point a library of XC816 helper subroutines (e.g. text i/o using the WD6
  .BYTE  $E5         ;              TST     R1                ; set N/Z status flags using value in R1
  .BYTE  $0C $F3     ;              BR.NE   LOOP (-13)        ; Carry is still clear, so jump right to bit rotate
  .BYTE  $06 $02     ;              BR      EXIT (+2)         ; R1 is zero, and that's our result code; jump to exit
- .BYTE  $D1         ; OVERFLOW:    ZERO    R1                ; Set R1 to zero…
- .BYTE  $71         ;              INC     R1                ; …then increment to 1, our result code code
+ .BYTE  $81 $01     ; OVERFLOW:    LD.B    R1, #1            ; Set R1 to 1, our result code code
  .BYTE  $DC $00 $20 ; EXIT:        STO     $2000, R0         ; (Partial) product goes in $2000
- .BYTE  $DD $02 $20 ;              STO     $2002, R1         ; Result code goes in $2002
+ .BYTE  $DD $02 $20 ;              STO.B   $2002, R1         ; Result code goes in $2002
  .BYTE  $00         ;              HALT                      ; Exit the emulator
 ;
 ; End XC816 machine code
