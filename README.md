@@ -11,14 +11,14 @@ $307: 20 89 F6          JSR SW16      ; Execute inline SWEET16 code
 ;
 ; Begin SWEET16 machine code
 ;
-$30A: 11 00 B8          SET R1, B800  ; Source address for copy
-$30D: 12 00 40          SET R2, 4000  ; Dest address for copy
-$310: 13 00 10          SET R3, 400   ; Word count for copy
-$313: 61        MLOOP   LDD @R1       ; R0 = *R1, R1 += 2
-$314: 72                STD @R2       ; *R2 = R0, R2 += 2
-$315: F3                DCR R3        ; Decrement 16-bit word count in R3
-$316: 07 FB             BNZ MLOOP     ; Loop until R3 == 0
-$318: 00                RTN           ; Return to 6502 mode
+$30A: 11 00 B8  ;         SET R1, B800  ; Source address for copy
+$30D: 12 00 40  ;         SET R2, 4000  ; Dest address for copy
+$310: 13 00 10  ;         SET R3, 400   ; Word count for copy
+$313: 61        ; MLOOP   LDD @R1       ; R0 = *R1, R1 += 2
+$314: 72        ;         STD @R2       ; *R2 = R0, R2 += 2
+$315: F3        ;         DCR R3        ; Decrement 16-bit word count in R3
+$316: 07 FB     ;         BNZ MLOOP     ; Loop until R3 == 0
+$318: 00        ;         RTN           ; Return to 6502 mode
 ;
 ; End SWEET16 machine code
 ;
