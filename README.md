@@ -138,7 +138,7 @@ $7FFF|_______________________________________|
 
 The text output display adapter consists primarily of a 40 x 24 character array.  A collection of standard devices (keyboard, bank select, hardware-assisted multiplier) comprising the BASic I/O subsystem (BASIO) can be present in any of the four expansion slots, but will by default be situated in slot 1.
 
-The CPU boots with the program counter (PC) and all four general-purpose registers initialized to `$0000`.  Execution will begin at that address, so situating the boot code at the bottom of memory is obvious.  This inverts the 6502/65C816 schema wherein ROM code and boot vectors exist at the top of the address space (zero-page addressing modes mandated this).  With RAM placed at the top of the address space and `R2`/`SP` starting as `$0000`, the pre-decrement indirect store-to-memory instruction
+The CPU boots with the program counter (PC) and all four general-purpose registers initialized to `$0000`.  Execution will begin at that address, so situating the boot code at the bottom of memory is obvious.  This inverts the 6502/65C816 scheme where ROM code and boot vectors exist at the top of the address space (zero-page addressing modes more or less mandated that, though).  With RAM placed at the top of the address space and `R2`/`SP` starting as `$0000`, the pre-decrement indirect store-to-memory instruction
 
 ```
 STO.B  -[SP],R0
