@@ -41,7 +41,7 @@ In some instances `R0` as an explicit operand would produce an instruction of li
 
 Opcodes adopt a partitioning scheme whereby the number of leading 0 bits (from the MSB) indicate the class of instruction:
 
-| Format     | Type                      |
+| Format     | Class                     |
 | :--------- | :------------------------ |
 | `1.......` | Data movement             |
 | `01......` | Arithmetic                |
