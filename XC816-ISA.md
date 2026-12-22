@@ -226,14 +226,14 @@ The binary AND, OR, and XOR implicitly reference R0 as the LHS of the operation 
 | `00100100` | `AND.B   R0, #<IMM8>`     | Bitwise AND of LSB of registers `R0` and the 8-bit value                                         |
 | `001101XX` | `AND     R0, RX`          | Bitwise AND of register `R0` and `RX`                                                            |
 | `001001XX` | `AND.B   R0, RX`          | Bitwise AND of LSB of registers `R0` and `RX`                                                    |
-| `00110100` | `OR      R0, #<IMM16>`    | Bitwise OR of register `R0` and the 16-bit value                                                 |
-| `00100100` | `OR.B    R0, #<IMM8>`     | Bitwise OR of LSB of registers `R0` and the 8-bit value                                          |
-| `001101XX` | `OR      R0, RX`          | Bitwise OR of register `R0` and `RX`                                                             |
-| `001001XX` | `OR.B    R0, RX`          | Bitwise OR of LSB of registers `R0` and `RX`                                                     |
-| `00110100` | `XOR     R0, #<IMM16>`    | Bitwise XOR of register `R0` and the 16-bit value                                                |
-| `00100100` | `XOR.B   R0, #<IMM8>`     | Bitwise XOR of LSB of registers `R0` and the 8-bit value                                         |
-| `001101XX` | `XOR     R0, RX`          | Bitwise XOR of register `R0` and `RX`                                                            |
-| `001001XX` | `XOR.B   R0, RX`          | Bitwise XOR of LSB of registers `R0` and `RX`                                                    |
+| `00111000` | `OR      R0, #<IMM16>`    | Bitwise OR of register `R0` and the 16-bit value                                                 |
+| `00101000` | `OR.B    R0, #<IMM8>`     | Bitwise OR of LSB of registers `R0` and the 8-bit value                                          |
+| `001110XX` | `OR      R0, RX`          | Bitwise OR of register `R0` and `RX`                                                             |
+| `001010XX` | `OR.B    R0, RX`          | Bitwise OR of LSB of registers `R0` and `RX`                                                     |
+| `00111100` | `XOR     R0, #<IMM16>`    | Bitwise XOR of register `R0` and the 16-bit value                                                |
+| `00101100` | `XOR.B   R0, #<IMM8>`     | Bitwise XOR of LSB of registers `R0` and the 8-bit value                                         |
+| `001111XX` | `XOR     R0, RX`          | Bitwise XOR of register `R0` and `RX`                                                            |
+| `001011XX` | `XOR.B   R0, RX`          | Bitwise XOR of LSB of registers `R0` and `RX`                                                    |
 
 All instruction alter the `N-----Z-` status flags.
 
@@ -529,22 +529,22 @@ The following table summarizes all 256 instructions in the ISA.
 |   `01101101`    | `0x6D`           |     1 | `SBC     R0, R1`          |                               | 5, 6     |      5 |
 |   `01101110`    | `0x6E`           |     1 | `SBC     R0, R2`          |                               | 5, 6     |      5 |
 |   `01101111`    | `0x6F`           |     1 | `SBC     R0, R3`          |                               | 5, 6     |      5 |
-|   `01010000`    | `0x50`           |     1 | `ADC.B   R0, #1`          | `INC.B   R0`                  | 8        |      3 |
-|   `01010001`    | `0x51`           |     1 | `ADC.B   R1, #1`          | `INC.B   R1`                  | 8        |      3 |
-|   `01010010`    | `0x52`           |     1 | `ADC.B   R2, #1`          | `INC.B   R2`                  | 8        |      3 |
-|   `01010011`    | `0x53`           |     1 | `ADC.B   R3, #1`          | `INC.B   R3`                  | 8        |      3 |
-|   `01110000`    | `0x70`           |     1 | `ADC     R0, #1`          | `INC     R0`                  | 8        |      3 |
-|   `01110001`    | `0x71`           |     1 | `ADC     R1, #1`          | `INC     R1`                  | 8        |      3 |
-|   `01110010`    | `0x72`           |     1 | `ADC     R2, #1`          | `INC     R2`                  | 8        |      3 |
-|   `01110011`    | `0x73`           |     1 | `ADC     R3, #1`          | `INC     R3`                  | 8        |      3 |
-|   `01010100`    | `0x54`           |     1 | `SBC.B   R0, #1`          | `DEC.B   R0`                  | 8        |      3 |
-|   `01010101`    | `0x55`           |     1 | `SBC.B   R1, #1`          | `DEC.B   R1`                  | 8        |      3 |
-|   `01010110`    | `0x56`           |     1 | `SBC.B   R2, #1`          | `DEC.B   R2`                  | 8        |      3 |
-|   `01010111`    | `0x57`           |     1 | `SBC.B   R3, #1`          | `DEC.B   R3`                  | 8        |      3 |
-|   `01110100`    | `0x74`           |     1 | `SBC     R0, #1`          | `DEC     R0`                  | 8        |      3 |
-|   `01110101`    | `0x75`           |     1 | `SBC     R1, #1`          | `DEC     R1`                  | 8        |      3 |
-|   `01110110`    | `0x76`           |     1 | `SBC     R2, #1`          | `DEC     R2`                  | 8        |      3 |
-|   `01110111`    | `0x77`           |     1 | `SBC     R3, #1`          | `DEC     R3`                  | 8        |      3 |
+|   `01010000`    | `0x50`           |     1 | `ADD.B   R0, #1`          | `INC.B   R0`                  | 8        |      3 |
+|   `01010001`    | `0x51`           |     1 | `ADD.B   R1, #1`          | `INC.B   R1`                  | 8        |      3 |
+|   `01010010`    | `0x52`           |     1 | `ADD.B   R2, #1`          | `INC.B   R2`                  | 8        |      3 |
+|   `01010011`    | `0x53`           |     1 | `ADD.B   R3, #1`          | `INC.B   R3`                  | 8        |      3 |
+|   `01110000`    | `0x70`           |     1 | `ADD     R0, #1`          | `INC     R0`                  | 8        |      3 |
+|   `01110001`    | `0x71`           |     1 | `ADD     R1, #1`          | `INC     R1`                  | 8        |      3 |
+|   `01110010`    | `0x72`           |     1 | `ADD     R2, #1`          | `INC     R2`                  | 8        |      3 |
+|   `01110011`    | `0x73`           |     1 | `ADD     R3, #1`          | `INC     R3`                  | 8        |      3 |
+|   `01010100`    | `0x54`           |     1 | `SUB.B   R0, #1`          | `DEC.B   R0`                  | 8        |      3 |
+|   `01010101`    | `0x55`           |     1 | `SUB.B   R1, #1`          | `DEC.B   R1`                  | 8        |      3 |
+|   `01010110`    | `0x56`           |     1 | `SUB.B   R2, #1`          | `DEC.B   R2`                  | 8        |      3 |
+|   `01010111`    | `0x57`           |     1 | `SUB.B   R3, #1`          | `DEC.B   R3`                  | 8        |      3 |
+|   `01110100`    | `0x74`           |     1 | `SUB     R0, #1`          | `DEC     R0`                  | 8        |      3 |
+|   `01110101`    | `0x75`           |     1 | `SUB     R1, #1`          | `DEC     R1`                  | 8        |      3 |
+|   `01110110`    | `0x76`           |     1 | `SUB     R2, #1`          | `DEC     R2`                  | 8        |      3 |
+|   `01110111`    | `0x77`           |     1 | `SUB     R3, #1`          | `DEC     R3`                  | 8        |      3 |
 |   `01011000`    | `0x58 0xXX`      |     2 | `CMP.B   R0, #<IMM8>`     |                               | 6, 9     |      6 |
 |   `01011001`    | `0x59 0xXX`      |     2 | `CMP.B   R1, #<IMM8>`     |                               | 6, 9     |      6 |
 |   `01011010`    | `0x5A 0xXX`      |     2 | `CMP.B   R2, #<IMM8>`     |                               | 6, 9     |      6 |
