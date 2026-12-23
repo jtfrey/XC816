@@ -88,7 +88,7 @@ Load instructions utilize `LD` as their base :
 | `110011XX` | `LD      R0, [RX]+`       | Load the 16-bit value at the address in `RX` to register `R0` and increment `RX` by 2              |
 | `100011XX` | `LD.B    R0, [RX]+`       | Load the 8-bit value at the address in `RX` to the LSB of register `R0` and increment `RX`         |
 
-All `LD` instructions alter the `N-----Z-` status flags.  For the indexed indirect mode, since the implicit destination is `R0` there is very little utility to its acting as the base address.  That particular opcode is instead mapped to an absolute indexed mode that uses `R1` as the index and a 16-bit base address operand.  Likewise, use of `R0` as the address register in post-increment mode is of dubious value and it just replaced.
+All `LD` instructions alter the `N-----Z-` status flags.  For the indexed indirect mode, since the implicit destination is `R0` there is very little utility to its acting as the base address.  That particular opcode is instead mapped to an absolute indexed mode that uses `R1` as the index and a 16-bit base address operand.  Likewise, use of `R0` as the address register in post-increment mode is of dubious value and is replaced.
 
 | Opcode     | Mnemonic                  | Description                                                                                        |
 | :--------: | :------------------------ | :------------------------------------------------------------------------------------------------- |
