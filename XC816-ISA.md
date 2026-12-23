@@ -112,8 +112,8 @@ None of these instructions affect the status flags.  Just as for the indexed ind
 
 | Opcode     | Mnemonic                  | Description                                                                                      |
 | :--------: | :------------------------ | :----------------------------------------------------------------------------------------------- |
-| `110101DD` | `STO     $<IMM16>+R1, R0` | Store the 16-bit value in register `R0` to the given address offset by `RX`                      |
-| `100101DD` | `STO.B   $<IMM16>+R1, R0` | Store the LSB of register `R0` to the given address offset by `RX`                               |
+| `11010100` | `STO     $<IMM16>+R1, R0` | Store the 16-bit value in register `R0` to the given address offset by `RX`                      |
+| `10010100` | `STO.B   $<IMM16>+R1, R0` | Store the LSB of register `R0` to the given address offset by `RX`                               |
 
 The final set of data movement instructions move values between registers themselves:
 
