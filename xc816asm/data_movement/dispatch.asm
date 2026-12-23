@@ -1,9 +1,9 @@
 __XC816_DATAMOVE_TBL:       .WORD   __XC816_DATAMOVE_LD_IMM
-                            .WORD   __XC816_DATAMOVE_LD_IDX_IND
+                            .WORD   __XC816_DATAMOVE_LD_IDX
                             .WORD   __XC816_DATAMOVE_LD_IND
                             .WORD   __XC816_DATAMOVE_LD_MEM
                             .WORD   __XC816_DATAMOVE_STO_ZERO
-                            .WORD   __XC816_DATAMOVE_STO_IDX_IND
+                            .WORD   __XC816_DATAMOVE_STO_IDX
                             .WORD   __XC816_DATAMOVE_STO_IND
                             .WORD   __XC816_DATAMOVE_STO_MEM
                             .WORD   __XC816_DATAMOVE_MOV
@@ -22,14 +22,28 @@ __XC816_DATAMOVE_LD_RET:    PHP                                 ; Push the statu
 __XC816_DATAMOVE_LD_RET2:   PLX                                 ; …so we can pull them…
                             STX     RFLAGS                      ; …and update the CPU flags…
                             RTS                                 ; before returning.
-                            
+                     
+                     
+                     
 __XC816_DATAMOVE_LD_IMM:    TYX                                 ; X <- register offset
                             JSR     __XC816_FETCH_OPERAND       ; A <- imm8|16
                             STA     RGSTRS, X                   ; RX <- imm8|16
                             BRA     __XC816_DATAMOVE_LD_RET
 
-__XC816_DATAMOVE_LD_IDX_IND:TYX                                 ; X <- register offset
-                            JSR     __XC816_FETCH_OFFSET        ; Y <- imm8 (offset)
+
+
+__XC816_DATAMOVE_LD_IDX:    TYX                                 ; X <- register offset
+                            BNE     __XC816_DATAMOVE_LD_IDX_IND ; If X is now non-zero, it's
+                                                                ; indexed indirect
+__XC816_DATAMOVE_LD_IDX_ABS:REP     #$20                        ; Force 16-bit A
+                            LDA     (RPC)                       ; A <- address from (PC)
+                            INC     RPC                         ; Move PC by 2…
+                            INC     RPC                         ; …bytes
+                            ADC     R1                          ; A <- abs address + R1
+                            STA     RARG                        ; RARG <- abs address + R1
+                            ; X == 0, reuse the MEM16 path from here
+                            BRA     __XC816_DATAMOVE_LD_MEMBTCK
+__XC816_DATAMOVE_LD_IDX_IND:JSR     __XC816_FETCH_OFFSET        ; Y <- imm8 (offset)
                             BEQ     __XC816_DATAMOVE_LD_IDX_IND_0
                             PHP                                 ; Save bit mode
                             REP     #$20                        ; 16-bit A
@@ -45,10 +59,13 @@ __XC816_DATAMOVE_LD_IDX_IND_WBACK:
                             BRA     __XC816_DATAMOVE_LD_RET
 
 
+
 __XC816_DATAMOVE_LD_IND:    TYX                                 ; X <- register offset
                             LDA     (RGSTRS, X)                 ; A <- [RX]
                             STA     R0                          ; R0 <- A
                             BRA     __XC816_DATAMOVE_POSTINC
+
+
 
 __XC816_DATAMOVE_LD_MEM:    TYX                                 ; X <- register offset
                             REP     #$20                        ; Force 16-bit A
@@ -56,22 +73,36 @@ __XC816_DATAMOVE_LD_MEM:    TYX                                 ; X <- register 
                             STA     RARG                        ; target address in RARG
                             INC     RPC                         ; Move PC by 2…
                             INC     RPC                         ; …bytes
-                            LDY     RBITMODE                    ; (0=8;1=16)
+__XC816_DATAMOVE_LD_MEMBTCK:LDY     RBITMODE                    ; (0=8;1=16)
                             BNE     __XC816_DATAMOVE_LD_MEM16
                             SEP     #$20                        ; Back to 8-bit A
 __XC816_DATAMOVE_LD_MEM16:  LDA     (RARG)                      ; A <- ((PC))
                             STA     RGSTRS, X                   ; RX <- A = ((PC))
                             PHP
                             JMP     __XC816_DATAMOVE_LD_RET2
-
-
+                            
+                            
 
 __XC816_DATAMOVE_STO_ZERO:  TYX                                 ; X <- register offset
                             STZ     RGSTRS, X                   ; RX <- 0
                             RTS
 
-__XC816_DATAMOVE_STO_IDX_IND:
+
+
+__XC816_DATAMOVE_STO_IDX:
                             TYX                                 ; X <- register offset
+                            BNE     __XC816_DATAMOVE_STO_IDX_IND ; If X is now non-zero, it's
+                                                                ; indexed indirect
+__XC816_DATAMOVE_STO_IDX_ABS:
+                            REP     #$20                        ; Force 16-bit A
+                            LDA     (RPC)                       ; A <- address from (PC)
+                            INC     RPC                         ; Move PC by 2…
+                            INC     RPC                         ; …bytes
+                            ADC     R1                          ; A <- abs address + R1
+                            STA     RARG                        ; RARG <- abs address + R1
+                            ; X == 0, reuse the MEM16 path from here
+                            BRA     __XC816_DATAMOVE_STO_MEMBTCK
+__XC816_DATAMOVE_STO_IDX_IND:
                             JSR     __XC816_FETCH_OFFSET        ; Y <- imm8 (offset)
                             BEQ     __XC816_DATAMOVE_STO_IDX_IND_0
                             PHP                                 ; Save bit mode
@@ -107,6 +138,7 @@ __XC816_DATAMOVE_STO_MEM:   TYX                                 ; X <- register 
                             STA     RARG                        ; target address in RARG
                             INC     RPC                         ; Move PC by 2…
                             INC     RPC                         ; …bytes
+__XC816_DATAMOVE_STO_MEMBTCK:
                             LDY     RBITMODE                    ; (0=8;1=16)
                             BNE     __XC816_DATAMOVE_STO_MEM16
                             SEP     #$20                        ; Back to 8-bit A

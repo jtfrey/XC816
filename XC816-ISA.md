@@ -27,7 +27,7 @@ The eXtra Compact 8/16-bit virtual CPU includes:
     - (2) Flag modification opcodes
     - (1) System halt opcode
 
-This project includes two emulators that implement XC816.  One is written in C and should compile and run on most machines.  The other was hand-coded in 813 bytes of 65816 assembly.
+This project includes two emulators that implement XC816.  One is written in C and should compile and run on most machines.  The other was hand-coded in 845 bytes of 65816 assembly.
 
 ## Instruction format
 
@@ -49,6 +49,19 @@ Some instructions operate in 8- or 16-bit mode; in the former only the LSB of a 
 
 Many instructions include an explicit general-purpose register reference.  The label "DD" is used to denote a destination register index, whereas "XX" is used to denote a second register reference.
 
+A variety of addressing modes exist.  In multi-operand cases, the assembly format generally treats the first operand as a destination and the remainder as a source.
+
+| Example | Mode name | Description |
+| :------ | :-------- | :---------- |
+| `<OP> RD, #<CONST>` | Immediate mode | An 8- or 16-bit constant operand value accompanies the opcode byte |
+| `<OP> RD, [RX+#<CONST>]`, `<OP> [RD+#<CONST>], RX`| Indirect mode  | The value of register `RX` plus the unsigned 8-bit constant is treated as an address in memory (source or destination of operation) |
+| `<OP> RD, [RX]+` | Post-increment indirect | The value of register `RX` is treated as an address in memory that is incremented after the operation is effected; stack pop |
+| `<OP> -[RD], RX` | Pre-decrement indirect | The value of register `RD` is treated as an address in memory that is decremented before the operation is effected; stack push |
+| `<OP> RD, $<CONST>`, `<OP> $<CONST>, RX` | Absolute | The 16-bit constant accompanying the opcode byte is the source/destination address in memory |
+| `<OP> RD`     | Unary register | The operation affects a single register |
+| `<OP> RD, RX` | Binary register | The operation uses data from two registers |
+| `<OP> ±<CONST>` | PC-relative | An 8-bit signed offset to the program counter (PC) accompanies the opcode byte |
+| `<OP>` | Implied | No operands needed or an operand is implicit to the instruction |
 
 ### Data movement
 
@@ -67,21 +80,26 @@ Load instructions utilize `LD` as their base :
 | :--------: | :------------------------ | :------------------------------------------------------------------------------------------------- |
 | `110000DD` | `LD      RD, #<IMM16>`    | Load an immediate 16-bit value to register `RD`                                                    |
 | `100000DD` | `LD.B    RD, #<IMM8>`     | Load an immediate 8-bit value to the LSB of register `RD`                                          |
-| `110001XX` | `LD      R0, [RX+<IMM8>]` | Load the 16-bit value at the address in `RX` (plus an 8-bit pos offset) to register `RD`           |
-| `100001XX` | `LD.B    R0, [RX+<IMM8>]` | Load the 8-bit value at the address in `RX` (plus an 8-bit pos offset) to the LSB of register `RD` |
-| `110010XX` | `LD      R0, [RX]+`       | Load the 16-bit value at the address in `RX` to register `RD` and increment `RX` by 2              |
-| `100010XX` | `LD.B    R0, [RX]+`       | Load the 8-bit value at the address in `RX` to the LSB of register `RD` and increment `RX`         |
+| `110001XX` | `LD      R0, [RX+<IMM8>]` | Load the 16-bit value at the address in `RX` (plus an 8-bit pos offset) to register `R0`           |
+| `100001XX` | `LD.B    R0, [RX+<IMM8>]` | Load the 8-bit value at the address in `RX` (plus an 8-bit pos offset) to the LSB of register `R0` |
+| `110010XX` | `LD      R0, [RX]+`       | Load the 16-bit value at the address in `RX` to register `R0` and increment `RX` by 2              |
+| `100010XX` | `LD.B    R0, [RX]+`       | Load the 8-bit value at the address in `RX` to the LSB of register `R0` and increment `RX`         |
 | `110011DD` | `LD      RD, $<IMM16>`    | Load the 16-bit value at the given address to register `RD`                                        |
 | `100011DD` | `LD.B    RD, $<IMM16>`    | Load the 8-bit value at the given address to the LSB of register `RD`                              |
 
-All `LD` instructions alter the `N-----Z-` status flags.
+All `LD` instructions alter the `N-----Z-` status flags.  For the indexed indirect mode, since the implicit destination is `R0` there is very little utility to its acting as the base address.  That particular opcode is instead mapped to an indexed absolute mode that uses `R1` as the index and a 16-bit base address operand:
+
+| Opcode     | Mnemonic                  | Description                                                                                        |
+| :--------: | :------------------------ | :------------------------------------------------------------------------------------------------- |
+| `11000100` | `LD      R0, $<IMM16>+R1` | Load the 16-bit value at the given address offset by `RX` to register `R0`                         |
+| `10000100` | `LD.B    R0, $<IMM16>+R1` | Load the 8-bit value at the address in `RX` (plus an 8-bit pos offset) to the LSB of register `R0` |
 
 A set of `STO` instructions reverse the directionality of data movement:
 
 | Opcode     | Mnemonic                  | Description                                                                                      |
 | :--------: | :------------------------ | :----------------------------------------------------------------------------------------------- |
-| `110100DD` | `LD      RD, #0`          | Store 0x0000 to register `RD`                                                                    |
-| `100100DD` | `LD.B    RD, #0`          | Store 0x00 to the LSB of register `RD`                                                           |
+| `110100DD` | `STO     RD, #0`          | Store 0x0000 to register `RD`                                                                    |
+| `100100DD` | `STO.B   RD, #0`          | Store 0x00 to the LSB of register `RD`                                                           |
 | `110101DD` | `STO     [RD+<IMM8>], R0` | Store the 16-bit value in register `R0` to the address in `RX` (plus an 8-bit pos offset)        |
 | `100101DD` | `STO.B   [RD+<IMM8>], R0` | Store the LSB of register `R0` to the address in `RX` (plus an 8-bit pos offset)                 |
 | `110110DD` | `STO     -[RD], R0`       | Decrement `RX` by 2 and store the 16-bit value in register `R0` to the resulting address in `RX` |
@@ -89,7 +107,12 @@ A set of `STO` instructions reverse the directionality of data movement:
 | `110111XX` | `STO     $<IMM16>, RX`    | Store the 16-bit value in register `RX`to the given address                                      |
 | `100111XX` | `STO.B   $<IMM16>, RX`    | Store the LSB of register `RX` to the given address                                              |
 
-None of these instructions affect the status flags.
+None of these instructions affect the status flags.  Just as for the indexed indirect `LD` instruction, `R0` acting as the offset and source is not likely to see much use:
+
+| Opcode     | Mnemonic                  | Description                                                                                      |
+| :--------: | :------------------------ | :----------------------------------------------------------------------------------------------- |
+| `110101DD` | `STO     $<IMM16>+R1, R0` | Store the 16-bit value in register `R0` to the given address offset by `RX`                      |
+| `100101DD` | `STO.B   $<IMM16>+R1, R0` | Store the LSB of register `R0` to the given address offset by `RX`                               |
 
 The final set of data movement instructions move values between registers themselves:
 
@@ -190,16 +213,16 @@ Comparison is effectively a subtraction (with Carry set) for which the result is
 | `010010XX` | `ADC.B   R0, RX`          | Add the 8-bit value in `RX` (and the Carry flag) to the LSB of register `R0`                     |
 | `011011XX` | `SBC     R0, RX`          | Subtract the 16-bit value in `RX` (and the Carry flag) from register `R0`                        |
 | `010011XX` | `SBC.B   R0, RX`          | Subtract the 8-bit value in `RX` (and the Carry flag) from the LSB of register `R0`              |
-| `011100DD` | `ADC     RD, #1`          | Add 1 (implicit Carry of 0) to register `RD`                                                     |
-| `010100DD` | `ADC.B   RD, #1`          | Add 1 (implicit Carry of 0) to the LSB of register `RD`                                          |
-| `011101DD` | `SBC     RD, #1`          | Add ~1 (implicit Carry of 1) to register `RD`                                                    |
-| `010101DD` | `SBC.B   RD, #1`          | Add ~1 (implicit Carry of 1) to the LSB of register `RD`                                         |
+| `011100DD` | `ADD     RD, #1`          | Add 1 (implicit Carry-in of 0) to register `RD`, resulting Carry state discarded                 |
+| `010100DD` | `ADD.B   RD, #1`          | Add 1 (implicit Carry-in of 0) to the LSB of register `RD`, resulting Carry state discarded      |
+| `011101DD` | `SUB     RD, #1`          | Add ~1 (implicit Carry-in of 1) to register `RD`, resulting Carry state discarded                |
+| `010101DD` | `SUB.B   RD, #1`          | Add ~1 (implicit Carry-in of 1) to the LSB of register `RD`, resulting Carry state discarded     |
 | `011110XX` | `CMP     RX, #<IMM16>`    | Compare the value in register `RX` to the 16-bit value (effectively `RX - <IMM16>`).             |
 | `010110XX` | `CMP.B   RX, #<IMM8>`     | Compare the LSB of register `RX` to the 8-bit value (effectively `RX.LSB - <IMM8>`).             |
 | `011111XX` | `CMP     R0, RX`          | Compare the value in register `R0` to that of `RX` (effectively `R0 - RX`).                      |
 | `010111XX` | `CMP.B   R0, RX`          | Compare the LSB of register `R0` to the LSB of `RX` (effectively `R0.LSB - RX.LSB`).             |
 
-All instructions alter the `NV----ZC` status flags.
+The use of `ADD` and `SUB` for the constant-of-one instructions indicates their ignoring the state of the Carry flag and not updating it:  they are effectively an increment and decrement instruction and update just the `N------Z-` flags.  Pseudo-instruction aliases `INC` and `DEC` exist for them.  All other arithmetic instructions alter the `NV----ZC` status flags.
 
 
 ### Bitwise logic
@@ -377,11 +400,11 @@ The following table summarizes all 256 instructions in the ISA.
 |   `11000001`    | `0xC1 0xLL 0xHH` |     3 | `LD      R1, #<IMM16>`    |                               | 1        |      3 |
 |   `11000010`    | `0xC2 0xLL 0xHH` |     3 | `LD      R2, #<IMM16>`    |                               | 1        |      3 |
 |   `11000011`    | `0xC3 0xLL 0xHH` |     3 | `LD      R3, #<IMM16>`    |                               | 1        |      3 |
-|   `10000100`    | `0x84 0xXX`      |     2 | `LD.B    R0, [R0+<IMM8>]` | `LD.B    R0, [R0]`            | 1        |      5 |
+|   `10000100`    | `0x84 0xLL 0xHH` |     3 | `LD.B    R0, $<IMM16>+R1` |                               | 1        |      6 |
 |   `10000101`    | `0x85 0xXX`      |     2 | `LD.B    R0, [R1+<IMM8>]` | `LD.B    R0, [R1]`            | 1        |      5 |
 |   `10000110`    | `0x86 0xXX`      |     2 | `LD.B    R0, [R2+<IMM8>]` | `LD.B    R0, [R2]`            | 1        |      5 |
 |   `10000111`    | `0x87 0xXX`      |     2 | `LD.B    R0, [R3+<IMM8>]` | `LD.B    R0, [R3]`            | 1        |      5 |
-|   `11000100`    | `0xC4 0xXX`      |     2 | `LD      R0, [R0+<IMM8>]` | `LD      R0, [R0]`            | 1        |      6 |
+|   `11000100`    | `0xC4 0xLL 0xHH` |     3 | `LD      R0, $<IMM16>+R1` |                               | 1        |      7 |
 |   `11000101`    | `0xC5 0xXX`      |     2 | `LD      R0, [R1+<IMM8>]` | `LD      R0, [R1]`            | 1        |      6 |
 |   `11000110`    | `0xC6 0xXX`      |     2 | `LD      R0, [R2+<IMM8>]` | `LD      R0, [R2]`            | 1        |      6 |
 |   `11000111`    | `0xC7 0xXX`      |     2 | `LD      R0, [R3+<IMM8>]` | `LD      R0, [R3]`            | 1        |      6 |
@@ -401,19 +424,19 @@ The following table summarizes all 256 instructions in the ISA.
 |   `11001101`    | `0xCD 0xLL 0xHH` |     3 | `LD      R1, $<IMM16>`    |                               | 1        |      6 |
 |   `11001110`    | `0xCE 0xLL 0xHH` |     3 | `LD      R2, $<IMM16>`    |                               | 1        |      6 |
 |   `11001111`    | `0xCF 0xLL 0xHH` |     3 | `LD      R3, $<IMM16>`    |                               | 1        |      6 |
-|   `10010000`    | `0x90`           |     1 | `LD.B    R0, #0`          | `ZERO.B  R0`                  |          |      2 |
-|   `10010001`    | `0x91`           |     1 | `LD.B    R1, #0`          | `ZERO.B  R1`                  |          |      2 |
-|   `10010010`    | `0x92`           |     1 | `LD.B    R2, #0`          | `ZERO.B  R2`                  |          |      2 |
-|   `10010011`    | `0x93`           |     1 | `LD.B    R3, #0`          | `ZERO.B  R3`                  |          |      2 |
-|   `11010000`    | `0xD0`           |     1 | `LD      R0, #0`          | `ZERO    R0`                  |          |      2 |
-|   `11010001`    | `0xD1`           |     1 | `LD      R1, #0`          | `ZERO    R1`                  |          |      2 |
-|   `11010010`    | `0xD2`           |     1 | `LD      R2, #0`          | `ZERO    R2`                  |          |      2 |
-|   `11010011`    | `0xD3`           |     1 | `LD      R3, #0`          | `ZERO    R3`                  |          |      2 |
-|   `10010100`    | `0x94 0xXX`      |     2 | `STO.B   [R0+<IMM8>], R0` | `STO.B   [R0], R0`            |          |      5 |
+|   `10010000`    | `0x90`           |     1 | `STO.B   R0, #0`          | `LD.B    R0, #0`, `ZERO.B R0` |          |      2 |
+|   `10010001`    | `0x91`           |     1 | `STO.B   R1, #0`          | `LD.B    R1, #0`, `ZERO.B R1` |          |      2 |
+|   `10010010`    | `0x92`           |     1 | `STO.B   R2, #0`          | `LD.B    R2, #0`, `ZERO.B R2` |          |      2 |
+|   `10010011`    | `0x93`           |     1 | `STO.B   R3, #0`          | `LD.B    R3, #0`, `ZERO.B R3` |          |      2 |
+|   `11010000`    | `0xD0`           |     1 | `STO     R0, #0`          | `LD      R0, #0`, `ZERO  R0`  |          |      2 |
+|   `11010001`    | `0xD1`           |     1 | `STO     R1, #0`          | `LD      R1, #0`, `ZERO  R1`  |          |      2 |
+|   `11010010`    | `0xD2`           |     1 | `STO     R2, #0`          | `LD      R2, #0`, `ZERO  R2`  |          |      2 |
+|   `11010011`    | `0xD3`           |     1 | `STO     R3, #0`          | `LD      R3, #0`, `ZERO  R3`  |          |      2 |
+|   `10010100`    | `0x94 0xLL 0xHH` |     3 | `STO.B   $<IMM16>+R1, R0` |                               |          |      6 |
 |   `10010101`    | `0x95 0xXX`      |     2 | `STO.B   [R1+<IMM8>], R0` | `STO.B   [R1], R0`            |          |      5 |
 |   `10010110`    | `0x96 0xXX`      |     2 | `STO.B   [R2+<IMM8>], R0` | `STO.B   [R2], R0`            |          |      5 |
 |   `10010111`    | `0x97 0xXX`      |     2 | `STO.B   [R3+<IMM8>], R0` | `STO.B   [R3], R0`            |          |      5 |
-|   `11010100`    | `0xD4 0xXX`      |     2 | `STO     [R0+<IMM8>], R0` | `STO     [R0], R0`            |          |      6 |
+|   `11010100`    | `0xD4 0xLL 0xHH` |     3 | `STO     $<IMM16>+R1, R0` |                               |          |      7 |
 |   `11010101`    | `0xD5 0xXX`      |     2 | `STO     [R1+<IMM8>], R0` | `STO     [R1], R0`            |          |      6 |
 |   `11010110`    | `0xD6 0xXX`      |     2 | `STO     [R2+<IMM8>], R0` | `STO     [R2], R0`            |          |      6 |
 |   `11010111`    | `0xD7 0xXX`      |     2 | `STO     [R3+<IMM8>], R0` | `STO     [R3], R0`            |          |      6 |
