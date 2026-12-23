@@ -53,11 +53,12 @@ A variety of addressing modes exist.  In multi-operand cases, the assembly forma
 
 | Example | Mode name | Description |
 | :------ | :-------- | :---------- |
-| `<OP> RD, #<CONST>` | Immediate mode | An 8- or 16-bit constant operand value accompanies the opcode byte |
-| `<OP> RD, [RX+#<CONST>]`, `<OP> [RD+#<CONST>], RX`| Indirect mode  | The value of register `RX` plus the unsigned 8-bit constant is treated as an address in memory (source or destination of operation) |
+| `<OP> RD, #<CONST>` | Immediate | An 8- or 16-bit constant operand value accompanies the opcode byte |
+| `<OP> RD, $<CONST>`, `<OP> $<CONST>, RX` | Absolute | The 16-bit constant accompanying the opcode byte is the source/destination address in memory |
+| `<OP> RD, $<CONST>+RX`, `<OP> $<CONST>+RD, RX` | Absolute indexed | The 16-bit constant accompanying the opcode byte is a base source/destination address in memory, to which the value in register `RX`/`RD` is added for the operation's effective address |
+| `<OP> RD, [RX+#<CONST>]`, `<OP> [RD+#<CONST>], RX`| Indexed indirect | The value of register `RX` plus the unsigned 8-bit constant is treated as an address in memory (source or destination of operation) |
 | `<OP> RD, [RX]+` | Post-increment indirect | The value of register `RX` is treated as an address in memory that is incremented after the operation is effected; stack pop |
 | `<OP> -[RD], RX` | Pre-decrement indirect | The value of register `RD` is treated as an address in memory that is decremented before the operation is effected; stack push |
-| `<OP> RD, $<CONST>`, `<OP> $<CONST>, RX` | Absolute | The 16-bit constant accompanying the opcode byte is the source/destination address in memory |
 | `<OP> RD`     | Unary register | The operation affects a single register |
 | `<OP> RD, RX` | Binary register | The operation uses data from two registers |
 | `<OP> ±<CONST>` | PC-relative | An 8-bit signed offset to the program counter (PC) accompanies the opcode byte |
