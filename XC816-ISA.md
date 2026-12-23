@@ -27,7 +27,7 @@ The eXtra Compact 8/16-bit virtual CPU includes:
     - (2) Flag modification opcodes
     - (1) System halt opcode
 
-This project includes two emulators that implement XC816.  One is written in C and should compile and run on most machines.  The other was hand-coded in 845 bytes of 65816 assembly.
+This project includes two emulators that implement XC816.  One is written in C and should compile and run on most machines.  The other was hand-coded in 864 bytes of 65816 assembly.
 
 ## Instruction format
 
