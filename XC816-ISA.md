@@ -413,7 +413,6 @@ The following table summarizes all 256 instructions in the ISA.
 |   `11000101`    | `0xC5 0xLL 0xHH` |     3 | `LD      R1, $<IMM16>`    |                               | 1        |      6 |
 |   `11000110`    | `0xC6 0xLL 0xHH` |     3 | `LD      R2, $<IMM16>`    |                               | 1        |      6 |
 |   `11000111`    | `0xC7 0xLL 0xHH` |     3 | `LD      R3, $<IMM16>`    |                               | 1        |      6 |
-
 |   `10001000`    | `0x88 0xLL 0xHH` |     3 | `LD.B    R0, $<IMM16>+R1` |                               | 1        |      6 |
 |   `10001001`    | `0x89 0xXX`      |     2 | `LD.B    R0, [R1+<IMM8>]` | `LD.B    R0, [R1]`            | 1        |      5 |
 |   `10001010`    | `0x8A 0xXX`      |     2 | `LD.B    R0, [R2+<IMM8>]` | `LD.B    R0, [R2]`            | 1        |      5 |
@@ -422,7 +421,6 @@ The following table summarizes all 256 instructions in the ISA.
 |   `11001001`    | `0xC9 0xXX`      |     2 | `LD      R0, [R1+<IMM8>]` | `LD      R0, [R1]`            | 1        |      6 |
 |   `11001010`    | `0xCA 0xXX`      |     2 | `LD      R0, [R2+<IMM8>]` | `LD      R0, [R2]`            | 1        |      6 |
 |   `11001011`    | `0xCB 0xXX`      |     2 | `LD      R0, [R3+<IMM8>]` | `LD      R0, [R3]`            | 1        |      6 |
-
 |   `10001100`    | `0x8C`           |     1 | `LD.B    R0, FLAGS`       |                               | 2        |      2 |
 |   `10001101`    | `0x8D`           |     1 | `LD.B    R0, [R1]+`       |                               | 1        |      4 |
 |   `10001110`    | `0x8E`           |     1 | `LD.B    R0, [R2]+`       |                               | 1        |      4 |
@@ -431,7 +429,6 @@ The following table summarizes all 256 instructions in the ISA.
 |   `11001101`    | `0xCD`           |     1 | `LD      R0, [R1]+`       |                               | 1        |      5 |
 |   `11001110`    | `0xCE`           |     1 | `LD      R0, [R2]+`       |                               | 1        |      5 |
 |   `11001111`    | `0xCF`           |     1 | `LD      R0, [R3]+`       |                               | 1        |      5 |
-
 |   `10010000`    | `0x90`           |     1 | `STO.B   R0, #0`          | `LD.B    R0, #0`, `ZERO.B R0` |          |      2 |
 |   `10010001`    | `0x91`           |     1 | `STO.B   R1, #0`          | `LD.B    R1, #0`, `ZERO.B R1` |          |      2 |
 |   `10010010`    | `0x92`           |     1 | `STO.B   R2, #0`          | `LD.B    R2, #0`, `ZERO.B R2` |          |      2 |
@@ -440,7 +437,6 @@ The following table summarizes all 256 instructions in the ISA.
 |   `11010001`    | `0xD1`           |     1 | `STO     R1, #0`          | `LD      R1, #0`, `ZERO  R1`  |          |      2 |
 |   `11010010`    | `0xD2`           |     1 | `STO     R2, #0`          | `LD      R2, #0`, `ZERO  R2`  |          |      2 |
 |   `11010011`    | `0xD3`           |     1 | `STO     R3, #0`          | `LD      R3, #0`, `ZERO  R3`  |          |      2 |
-
 |   `10010100`    | `0x94 0xLL 0xHH` |     3 | `STO.B   $<IMM16>, R0`    |                               |          |      5 |
 |   `10010101`    | `0x95 0xLL 0xHH` |     3 | `STO.B   $<IMM16>, R1`    |                               |          |      5 |
 |   `10010110`    | `0x96 0xLL 0xHH` |     3 | `STO.B   $<IMM16>, R2`    |                               |          |      5 |
@@ -449,7 +445,6 @@ The following table summarizes all 256 instructions in the ISA.
 |   `11010101`    | `0xD5 0xLL 0xHH` |     3 | `STO     $<IMM16>, R1`    |                               |          |      6 |
 |   `11010110`    | `0xD6 0xLL 0xHH` |     3 | `STO     $<IMM16>, R2`    |                               |          |      6 |
 |   `11010111`    | `0xD7 0xLL 0xHH` |     3 | `STO     $<IMM16>, R3`    |                               |          |      6 |
-
 |   `10011000`    | `0x98 0xLL 0xHH` |     3 | `STO.B   $<IMM16>+R1, R0` |                               |          |      6 |
 |   `10011001`    | `0x99 0xXX`      |     2 | `STO.B   [R1+<IMM8>], R0` | `STO.B   [R1], R0`            |          |      5 |
 |   `10011010`    | `0x9A 0xXX`      |     2 | `STO.B   [R2+<IMM8>], R0` | `STO.B   [R2], R0`            |          |      5 |
@@ -458,16 +453,14 @@ The following table summarizes all 256 instructions in the ISA.
 |   `11011001`    | `0xD9 0xXX`      |     2 | `STO     [R1+<IMM8>], R0` | `STO     [R1], R0`            |          |      6 |
 |   `11011010`    | `0xDA 0xXX`      |     2 | `STO     [R2+<IMM8>], R0` | `STO     [R2], R0`            |          |      6 |
 |   `11011011`    | `0xDB 0xXX`      |     2 | `STO     [R3+<IMM8>], R0` | `STO     [R3], R0`            |          |      6 |
-
 |   `10011100`    | `0x9C`           |     1 | `STO.B   FLAGS, R0`       |                               | 2        |      4 |
 |   `10011101`    | `0x9D`           |     1 | `STO.B   -[R1], R0`       |                               |          |      4 |
 |   `10011110`    | `0x9E`           |     1 | `STO.B   -[R2], R0`       |                               |          |      4 |
 |   `10011111`    | `0x9F`           |     1 | `STO.B   -[R3], R0`       |                               |          |      4 |
-|   `11011100`    | `0xDC`           |     1 | `STO     PC, R0`          |                               | 2        |      5 |
+|   `11011100`    | `0xDC`           |     1 | `STO     PC, R0`          | `JMP     [R0]`                | 2        |      5 |
 |   `11011101`    | `0xDD`           |     1 | `STO     -[R1], R0`       |                               |          |      5 |
 |   `11011110`    | `0xDE`           |     1 | `STO     -[R2], R0`       |                               |          |      5 |
 |   `11011111`    | `0xDF`           |     1 | `STO     -[R3], R0`       |                               |          |      5 |
-
 |   `10100000`    | `0xA0`           |     1 | `MOV.B   R0, R0`          | `MOVZ.B  R0, R0`, `CLRH.B R0` | 1, 3, 14 |      2 |
 |   `10100001`    | `0xA1`           |     1 | `MOV.B   R1, R0`          | `MOVZ.B  R1, R0`              | 1, 14    |      2 |
 |   `10100010`    | `0xA2`           |     1 | `MOV.B   R2, R0`          | `MOVZ.B  R2, R0`              | 1, 14    |      2 |
