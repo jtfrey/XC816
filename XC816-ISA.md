@@ -81,19 +81,21 @@ Load instructions utilize `LD` as their base :
 | :--------: | :------------------------ | :------------------------------------------------------------------------------------------------- |
 | `110000DD` | `LD      RD, #<IMM16>`    | Load an immediate 16-bit value to register `RD`                                                    |
 | `100000DD` | `LD.B    RD, #<IMM8>`     | Load an immediate 8-bit value to the LSB of register `RD`                                          |
-| `110001XX` | `LD      R0, [RX+<IMM8>]` | Load the 16-bit value at the address in `RX` (plus an 8-bit pos offset) to register `R0`           |
-| `100001XX` | `LD.B    R0, [RX+<IMM8>]` | Load the 8-bit value at the address in `RX` (plus an 8-bit pos offset) to the LSB of register `R0` |
-| `110010XX` | `LD      R0, [RX]+`       | Load the 16-bit value at the address in `RX` to register `R0` and increment `RX` by 2              |
-| `100010XX` | `LD.B    R0, [RX]+`       | Load the 8-bit value at the address in `RX` to the LSB of register `R0` and increment `RX`         |
-| `110011DD` | `LD      RD, $<IMM16>`    | Load the 16-bit value at the given address to register `RD`                                        |
-| `100011DD` | `LD.B    RD, $<IMM16>`    | Load the 8-bit value at the given address to the LSB of register `RD`                              |
+| `110001DD` | `LD      RD, $<IMM16>`    | Load the 16-bit value at the given address to register `RD`                                        |
+| `100001DD` | `LD.B    RD, $<IMM16>`    | Load the 8-bit value at the given address to the LSB of register `RD`                              |
+| `110010XX` | `LD      R0, [RX+<IMM8>]` | Load the 16-bit value at the address in `RX` (plus an 8-bit pos offset) to register `R0`           |
+| `100010XX` | `LD.B    R0, [RX+<IMM8>]` | Load the 8-bit value at the address in `RX` (plus an 8-bit pos offset) to the LSB of register `R0` |
+| `110011XX` | `LD      R0, [RX]+`       | Load the 16-bit value at the address in `RX` to register `R0` and increment `RX` by 2              |
+| `100011XX` | `LD.B    R0, [RX]+`       | Load the 8-bit value at the address in `RX` to the LSB of register `R0` and increment `RX`         |
 
-All `LD` instructions alter the `N-----Z-` status flags.  For the indexed indirect mode, since the implicit destination is `R0` there is very little utility to its acting as the base address.  That particular opcode is instead mapped to an indexed absolute mode that uses `R1` as the index and a 16-bit base address operand:
+All `LD` instructions alter the `N-----Z-` status flags.  For the indexed indirect mode, since the implicit destination is `R0` there is very little utility to its acting as the base address.  That particular opcode is instead mapped to an absolute indexed mode that uses `R1` as the index and a 16-bit base address operand.  Likewise, use of `R0` as the address register in post-increment mode is of dubious value and it just replaced.
 
 | Opcode     | Mnemonic                  | Description                                                                                        |
 | :--------: | :------------------------ | :------------------------------------------------------------------------------------------------- |
-| `11000100` | `LD      R0, $<IMM16>+R1` | Load the 16-bit value at the given address offset by `RX` to register `R0`                         |
-| `10000100` | `LD.B    R0, $<IMM16>+R1` | Load the 8-bit value at the address in `RX` (plus an 8-bit pos offset) to the LSB of register `R0` |
+| `11001000` | `LD      R0, $<IMM16>+R1` | Load the 16-bit value at the given address offset by `RX` to register `R0`                         |
+| `10001000` | `LD.B    R0, $<IMM16>+R1` | Load the 8-bit value at the address in `RX` (plus an 8-bit pos offset) to the LSB of register `R0` |
+| `11001100` | `LD      R0, PC`          | Load the 16-bit program counter (PC) into register `R0`                                            |
+| `10001100` | `LD.B    R0, FLAGS`       | Load the 8-bit status flags register into the LSB of register `R0`                                 |
 
 A set of `STO` instructions reverse the directionality of data movement:
 
@@ -101,19 +103,21 @@ A set of `STO` instructions reverse the directionality of data movement:
 | :--------: | :------------------------ | :----------------------------------------------------------------------------------------------- |
 | `110100DD` | `STO     RD, #0`          | Store 0x0000 to register `RD`                                                                    |
 | `100100DD` | `STO.B   RD, #0`          | Store 0x00 to the LSB of register `RD`                                                           |
-| `110101DD` | `STO     [RD+<IMM8>], R0` | Store the 16-bit value in register `R0` to the address in `RX` (plus an 8-bit pos offset)        |
-| `100101DD` | `STO.B   [RD+<IMM8>], R0` | Store the LSB of register `R0` to the address in `RX` (plus an 8-bit pos offset)                 |
-| `110110DD` | `STO     -[RD], R0`       | Decrement `RX` by 2 and store the 16-bit value in register `R0` to the resulting address in `RX` |
-| `100110DD` | `STO.B   -[RD], R0`       | Decrement `RX` and store the LSB of register `R0` to the resulting address in `RX`               |
-| `110111XX` | `STO     $<IMM16>, RX`    | Store the 16-bit value in register `RX`to the given address                                      |
-| `100111XX` | `STO.B   $<IMM16>, RX`    | Store the LSB of register `RX` to the given address                                              |
+| `110101XX` | `STO     $<IMM16>, RX`    | Store the 16-bit value in register `RX`to the given address                                      |
+| `100101XX` | `STO.B   $<IMM16>, RX`    | Store the LSB of register `RX` to the given address                                              |
+| `110110DD` | `STO     [RD+<IMM8>], R0` | Store the 16-bit value in register `R0` to the address in `RX` (plus an 8-bit pos offset)        |
+| `100110DD` | `STO.B   [RD+<IMM8>], R0` | Store the LSB of register `R0` to the address in `RX` (plus an 8-bit pos offset)                 |
+| `110111DD` | `STO     -[RD], R0`       | Decrement `RX` by 2 and store the 16-bit value in register `R0` to the resulting address in `RX` |
+| `100111DD` | `STO.B   -[RD], R0`       | Decrement `RX` and store the LSB of register `R0` to the resulting address in `RX`               |
 
-None of these instructions affect the status flags.  Just as for the indexed indirect `LD` instruction, `R0` acting as the offset and source is not likely to see much use:
+None of these instructions affect the status flags.  Just as for the indexed indirect and post-increment `LD` instructions, `R0` as the register operand has little value to the matching `STO` modes:
 
 | Opcode     | Mnemonic                  | Description                                                                                      |
 | :--------: | :------------------------ | :----------------------------------------------------------------------------------------------- |
-| `11010100` | `STO     $<IMM16>+R1, R0` | Store the 16-bit value in register `R0` to the given address offset by `RX`                      |
-| `10010100` | `STO.B   $<IMM16>+R1, R0` | Store the LSB of register `R0` to the given address offset by `RX`                               |
+| `11011000` | `STO     $<IMM16>+R1, R0` | Store the 16-bit value in register `R0` to the given address offset by `RX`                      |
+| `10011000` | `STO.B   $<IMM16>+R1, R0` | Store the LSB of register `R0` to the given address offset by `RX`                               |
+| `11011100` | `STO     PC, R0`          | Store the 16-bit value in register `R0` to the program counter (PC)                              |
+| `10011100` | `STO.B   FLAGS, R0`       | Store the 8-bit value in the LSB of register `R0` to the FLAGS register                          |
 
 The final set of data movement instructions move values between registers themselves:
 
@@ -401,30 +405,33 @@ The following table summarizes all 256 instructions in the ISA.
 |   `11000001`    | `0xC1 0xLL 0xHH` |     3 | `LD      R1, #<IMM16>`    |                               | 1        |      3 |
 |   `11000010`    | `0xC2 0xLL 0xHH` |     3 | `LD      R2, #<IMM16>`    |                               | 1        |      3 |
 |   `11000011`    | `0xC3 0xLL 0xHH` |     3 | `LD      R3, #<IMM16>`    |                               | 1        |      3 |
-|   `10000100`    | `0x84 0xLL 0xHH` |     3 | `LD.B    R0, $<IMM16>+R1` |                               | 1        |      6 |
-|   `10000101`    | `0x85 0xXX`      |     2 | `LD.B    R0, [R1+<IMM8>]` | `LD.B    R0, [R1]`            | 1        |      5 |
-|   `10000110`    | `0x86 0xXX`      |     2 | `LD.B    R0, [R2+<IMM8>]` | `LD.B    R0, [R2]`            | 1        |      5 |
-|   `10000111`    | `0x87 0xXX`      |     2 | `LD.B    R0, [R3+<IMM8>]` | `LD.B    R0, [R3]`            | 1        |      5 |
-|   `11000100`    | `0xC4 0xLL 0xHH` |     3 | `LD      R0, $<IMM16>+R1` |                               | 1        |      7 |
-|   `11000101`    | `0xC5 0xXX`      |     2 | `LD      R0, [R1+<IMM8>]` | `LD      R0, [R1]`            | 1        |      6 |
-|   `11000110`    | `0xC6 0xXX`      |     2 | `LD      R0, [R2+<IMM8>]` | `LD      R0, [R2]`            | 1        |      6 |
-|   `11000111`    | `0xC7 0xXX`      |     2 | `LD      R0, [R3+<IMM8>]` | `LD      R0, [R3]`            | 1        |      6 |
-|   `10001000`    | `0x88`           |     1 | `LD.B    R0, [R0]+`       | `LDI.B   R0, [R0]`            | 2        |      4 |
-|   `10001001`    | `0x89`           |     1 | `LD.B    R0, [R1]+`       |                               | 1        |      4 |
-|   `10001010`    | `0x8A`           |     1 | `LD.B    R0, [R2]+`       |                               | 1        |      4 |
-|   `10001011`    | `0x8B`           |     1 | `LD.B    R0, [R3]+`       |                               | 1        |      4 |
-|   `11001000`    | `0xC8`           |     1 | `LD      R0, [R0]+`       | `LDI     R0, [R0]`            | 2        |      5 |
-|   `11001001`    | `0xC9`           |     1 | `LD      R0, [R1]+`       |                               | 1        |      5 |
-|   `11001010`    | `0xCA`           |     1 | `LD      R0, [R2]+`       |                               | 1        |      5 |
-|   `11001011`    | `0xCB`           |     1 | `LD      R0, [R3]+`       |                               | 1        |      5 |
-|   `10001100`    | `0x8C 0xLL 0xHH` |     3 | `LD.B    R0, $<IMM16>`    |                               | 1        |      5 |
-|   `10001101`    | `0x8D 0xLL 0xHH` |     3 | `LD.B    R1, $<IMM16>`    |                               | 1        |      5 |
-|   `10001110`    | `0x8E 0xLL 0xHH` |     3 | `LD.B    R2, $<IMM16>`    |                               | 1        |      5 |
-|   `10001111`    | `0x8F 0xLL 0xHH` |     3 | `LD.B    R3, $<IMM16>`    |                               | 1        |      5 |
-|   `11001100`    | `0xCC 0xLL 0xHH` |     3 | `LD      R0, $<IMM16>`    |                               | 1        |      6 |
-|   `11001101`    | `0xCD 0xLL 0xHH` |     3 | `LD      R1, $<IMM16>`    |                               | 1        |      6 |
-|   `11001110`    | `0xCE 0xLL 0xHH` |     3 | `LD      R2, $<IMM16>`    |                               | 1        |      6 |
-|   `11001111`    | `0xCF 0xLL 0xHH` |     3 | `LD      R3, $<IMM16>`    |                               | 1        |      6 |
+|   `10000100`    | `0x84 0xLL 0xHH` |     3 | `LD.B    R0, $<IMM16>`    |                               | 1        |      5 |
+|   `10000101`    | `0x85 0xLL 0xHH` |     3 | `LD.B    R1, $<IMM16>`    |                               | 1        |      5 |
+|   `10000110`    | `0x86 0xLL 0xHH` |     3 | `LD.B    R2, $<IMM16>`    |                               | 1        |      5 |
+|   `10000111`    | `0x87 0xLL 0xHH` |     3 | `LD.B    R3, $<IMM16>`    |                               | 1        |      5 |
+|   `11000100`    | `0xC4 0xLL 0xHH` |     3 | `LD      R0, $<IMM16>`    |                               | 1        |      6 |
+|   `11000101`    | `0xC5 0xLL 0xHH` |     3 | `LD      R1, $<IMM16>`    |                               | 1        |      6 |
+|   `11000110`    | `0xC6 0xLL 0xHH` |     3 | `LD      R2, $<IMM16>`    |                               | 1        |      6 |
+|   `11000111`    | `0xC7 0xLL 0xHH` |     3 | `LD      R3, $<IMM16>`    |                               | 1        |      6 |
+
+|   `10001000`    | `0x88 0xLL 0xHH` |     3 | `LD.B    R0, $<IMM16>+R1` |                               | 1        |      6 |
+|   `10001001`    | `0x89 0xXX`      |     2 | `LD.B    R0, [R1+<IMM8>]` | `LD.B    R0, [R1]`            | 1        |      5 |
+|   `10001010`    | `0x8A 0xXX`      |     2 | `LD.B    R0, [R2+<IMM8>]` | `LD.B    R0, [R2]`            | 1        |      5 |
+|   `10001011`    | `0x8B 0xXX`      |     2 | `LD.B    R0, [R3+<IMM8>]` | `LD.B    R0, [R3]`            | 1        |      5 |
+|   `11001000`    | `0xC8 0xLL 0xHH` |     3 | `LD      R0, $<IMM16>+R1` |                               | 1        |      7 |
+|   `11001001`    | `0xC9 0xXX`      |     2 | `LD      R0, [R1+<IMM8>]` | `LD      R0, [R1]`            | 1        |      6 |
+|   `11001010`    | `0xCA 0xXX`      |     2 | `LD      R0, [R2+<IMM8>]` | `LD      R0, [R2]`            | 1        |      6 |
+|   `11001011`    | `0xCB 0xXX`      |     2 | `LD      R0, [R3+<IMM8>]` | `LD      R0, [R3]`            | 1        |      6 |
+
+|   `10001100`    | `0x8C`           |     1 | `LD.B    R0, FLAGS`       |                               | 2        |      2 |
+|   `10001101`    | `0x8D`           |     1 | `LD.B    R0, [R1]+`       |                               | 1        |      4 |
+|   `10001110`    | `0x8E`           |     1 | `LD.B    R0, [R2]+`       |                               | 1        |      4 |
+|   `10001111`    | `0x8F`           |     1 | `LD.B    R0, [R3]+`       |                               | 1        |      4 |
+|   `11001100`    | `0xCC`           |     1 | `LD      R0, PC`          |                               | 2        |      5 |
+|   `11001101`    | `0xCD`           |     1 | `LD      R0, [R1]+`       |                               | 1        |      5 |
+|   `11001110`    | `0xCE`           |     1 | `LD      R0, [R2]+`       |                               | 1        |      5 |
+|   `11001111`    | `0xCF`           |     1 | `LD      R0, [R3]+`       |                               | 1        |      5 |
+
 |   `10010000`    | `0x90`           |     1 | `STO.B   R0, #0`          | `LD.B    R0, #0`, `ZERO.B R0` |          |      2 |
 |   `10010001`    | `0x91`           |     1 | `STO.B   R1, #0`          | `LD.B    R1, #0`, `ZERO.B R1` |          |      2 |
 |   `10010010`    | `0x92`           |     1 | `STO.B   R2, #0`          | `LD.B    R2, #0`, `ZERO.B R2` |          |      2 |
@@ -433,30 +440,34 @@ The following table summarizes all 256 instructions in the ISA.
 |   `11010001`    | `0xD1`           |     1 | `STO     R1, #0`          | `LD      R1, #0`, `ZERO  R1`  |          |      2 |
 |   `11010010`    | `0xD2`           |     1 | `STO     R2, #0`          | `LD      R2, #0`, `ZERO  R2`  |          |      2 |
 |   `11010011`    | `0xD3`           |     1 | `STO     R3, #0`          | `LD      R3, #0`, `ZERO  R3`  |          |      2 |
-|   `10010100`    | `0x94 0xLL 0xHH` |     3 | `STO.B   $<IMM16>+R1, R0` |                               |          |      6 |
-|   `10010101`    | `0x95 0xXX`      |     2 | `STO.B   [R1+<IMM8>], R0` | `STO.B   [R1], R0`            |          |      5 |
-|   `10010110`    | `0x96 0xXX`      |     2 | `STO.B   [R2+<IMM8>], R0` | `STO.B   [R2], R0`            |          |      5 |
-|   `10010111`    | `0x97 0xXX`      |     2 | `STO.B   [R3+<IMM8>], R0` | `STO.B   [R3], R0`            |          |      5 |
-|   `11010100`    | `0xD4 0xLL 0xHH` |     3 | `STO     $<IMM16>+R1, R0` |                               |          |      7 |
-|   `11010101`    | `0xD5 0xXX`      |     2 | `STO     [R1+<IMM8>], R0` | `STO     [R1], R0`            |          |      6 |
-|   `11010110`    | `0xD6 0xXX`      |     2 | `STO     [R2+<IMM8>], R0` | `STO     [R2], R0`            |          |      6 |
-|   `11010111`    | `0xD7 0xXX`      |     2 | `STO     [R3+<IMM8>], R0` | `STO     [R3], R0`            |          |      6 |
-|   `10011000`    | `0x98`           |     1 | `STO.B   -[R0], R0`       |                               |          |      4 |
-|   `10011001`    | `0x99`           |     1 | `STO.B   -[R1], R0`       |                               |          |      4 |
-|   `10011010`    | `0x9A`           |     1 | `STO.B   -[R2], R0`       |                               |          |      4 |
-|   `10011011`    | `0x9B`           |     1 | `STO.B   -[R3], R0`       |                               |          |      4 |
-|   `11011000`    | `0xD8`           |     1 | `STO     -[R0], R0`       |                               |          |      5 |
-|   `11011001`    | `0xD9`           |     1 | `STO     -[R1], R0`       |                               |          |      5 |
-|   `11011010`    | `0xDA`           |     1 | `STO     -[R2], R0`       |                               |          |      5 |
-|   `11011011`    | `0xDB`           |     1 | `STO     -[R3], R0`       |                               |          |      5 |
-|   `10011100`    | `0x9C 0xLL 0xHH` |     3 | `STO.B   $<IMM16>, R0`    |                               |          |      5 |
-|   `10011101`    | `0x9D 0xLL 0xHH` |     3 | `STO.B   $<IMM16>, R1`    |                               |          |      5 |
-|   `10011110`    | `0x9E 0xLL 0xHH` |     3 | `STO.B   $<IMM16>, R2`    |                               |          |      5 |
-|   `10011111`    | `0x9F 0xLL 0xHH` |     3 | `STO.B   $<IMM16>, R3`    |                               |          |      5 |
-|   `11011100`    | `0xDC 0xLL 0xHH` |     3 | `STO     $<IMM16>, R0`    |                               |          |      6 |
-|   `11011101`    | `0xDD 0xLL 0xHH` |     3 | `STO     $<IMM16>, R1`    |                               |          |      6 |
-|   `11011110`    | `0xDE 0xLL 0xHH` |     3 | `STO     $<IMM16>, R2`    |                               |          |      6 |
-|   `11011111`    | `0xDF 0xLL 0xHH` |     3 | `STO     $<IMM16>, R3`    |                               |          |      6 |
+
+|   `10010100`    | `0x94 0xLL 0xHH` |     3 | `STO.B   $<IMM16>, R0`    |                               |          |      5 |
+|   `10010101`    | `0x95 0xLL 0xHH` |     3 | `STO.B   $<IMM16>, R1`    |                               |          |      5 |
+|   `10010110`    | `0x96 0xLL 0xHH` |     3 | `STO.B   $<IMM16>, R2`    |                               |          |      5 |
+|   `10010111`    | `0x97 0xLL 0xHH` |     3 | `STO.B   $<IMM16>, R3`    |                               |          |      5 |
+|   `11010100`    | `0xD4 0xLL 0xHH` |     3 | `STO     $<IMM16>, R0`    |                               |          |      6 |
+|   `11010101`    | `0xD5 0xLL 0xHH` |     3 | `STO     $<IMM16>, R1`    |                               |          |      6 |
+|   `11010110`    | `0xD6 0xLL 0xHH` |     3 | `STO     $<IMM16>, R2`    |                               |          |      6 |
+|   `11010111`    | `0xD7 0xLL 0xHH` |     3 | `STO     $<IMM16>, R3`    |                               |          |      6 |
+
+|   `10011000`    | `0x98 0xLL 0xHH` |     3 | `STO.B   $<IMM16>+R1, R0` |                               |          |      6 |
+|   `10011001`    | `0x99 0xXX`      |     2 | `STO.B   [R1+<IMM8>], R0` | `STO.B   [R1], R0`            |          |      5 |
+|   `10011010`    | `0x9A 0xXX`      |     2 | `STO.B   [R2+<IMM8>], R0` | `STO.B   [R2], R0`            |          |      5 |
+|   `10011011`    | `0x9B 0xXX`      |     2 | `STO.B   [R3+<IMM8>], R0` | `STO.B   [R3], R0`            |          |      5 |
+|   `11011000`    | `0xD8 0xLL 0xHH` |     3 | `STO     $<IMM16>+R1, R0` |                               |          |      7 |
+|   `11011001`    | `0xD9 0xXX`      |     2 | `STO     [R1+<IMM8>], R0` | `STO     [R1], R0`            |          |      6 |
+|   `11011010`    | `0xDA 0xXX`      |     2 | `STO     [R2+<IMM8>], R0` | `STO     [R2], R0`            |          |      6 |
+|   `11011011`    | `0xDB 0xXX`      |     2 | `STO     [R3+<IMM8>], R0` | `STO     [R3], R0`            |          |      6 |
+
+|   `10011100`    | `0x9C`           |     1 | `STO.B   FLAGS, R0`       |                               | 2        |      4 |
+|   `10011101`    | `0x9D`           |     1 | `STO.B   -[R1], R0`       |                               |          |      4 |
+|   `10011110`    | `0x9E`           |     1 | `STO.B   -[R2], R0`       |                               |          |      4 |
+|   `10011111`    | `0x9F`           |     1 | `STO.B   -[R3], R0`       |                               |          |      4 |
+|   `11011100`    | `0xDC`           |     1 | `STO     PC, R0`          |                               | 2        |      5 |
+|   `11011101`    | `0xDD`           |     1 | `STO     -[R1], R0`       |                               |          |      5 |
+|   `11011110`    | `0xDE`           |     1 | `STO     -[R2], R0`       |                               |          |      5 |
+|   `11011111`    | `0xDF`           |     1 | `STO     -[R3], R0`       |                               |          |      5 |
+
 |   `10100000`    | `0xA0`           |     1 | `MOV.B   R0, R0`          | `MOVZ.B  R0, R0`, `CLRH.B R0` | 1, 3, 14 |      2 |
 |   `10100001`    | `0xA1`           |     1 | `MOV.B   R1, R0`          | `MOVZ.B  R1, R0`              | 1, 14    |      2 |
 |   `10100010`    | `0xA2`           |     1 | `MOV.B   R2, R0`          | `MOVZ.B  R2, R0`              | 1, 14    |      2 |

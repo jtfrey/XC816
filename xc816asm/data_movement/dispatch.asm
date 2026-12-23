@@ -1,11 +1,11 @@
 __XC816_DATAMOVE_TBL:       .WORD   __XC816_DATAMOVE_LD_IMM
+                            .WORD   __XC816_DATAMOVE_LD_MEM
                             .WORD   __XC816_DATAMOVE_LD_IDX
                             .WORD   __XC816_DATAMOVE_LD_IND
-                            .WORD   __XC816_DATAMOVE_LD_MEM
                             .WORD   __XC816_DATAMOVE_STO_ZERO
+                            .WORD   __XC816_DATAMOVE_STO_MEM
                             .WORD   __XC816_DATAMOVE_STO_IDX
                             .WORD   __XC816_DATAMOVE_STO_IND
-                            .WORD   __XC816_DATAMOVE_STO_MEM
                             .WORD   __XC816_DATAMOVE_MOV
 
 __XC816_DATAMOVE_POSTINC:   PHP                                 ; Save bit mode
@@ -61,10 +61,17 @@ __XC816_DATAMOVE_LD_IDX_IND_WBACK:
 
 
 __XC816_DATAMOVE_LD_IND:    TYX                                 ; X <- register offset
+                            BEQ     __XC816_DATAMOVE_LD_SPCL    ; RX == 0, special sources
                             LDA     (RGSTRS, X)                 ; A <- [RX]
                             STA     R0                          ; R0 <- A
                             BRA     __XC816_DATAMOVE_POSTINC
-
+__XC816_DATAMOVE_LD_SPCL:   LDX     RBITMODE                    ; (0=8;1=16)
+                            LDA     RFLAGS, X                   ; since RPC is right after
+                                                                ; RFLAGS, the bit mode indexes
+                                                                ; us into the correct item; and
+                                                                ; the mode will load/store either
+                            STA     R0                          ; a byte or a word!
+                            BRA     __XC816_DATAMOVE_LD_RET
 
 
 __XC816_DATAMOVE_LD_MEM:    TYX                                 ; X <- register offset
@@ -119,6 +126,7 @@ __XC816_DATAMOVE_STO_IDX_IND_0:
                             RTS
 
 __XC816_DATAMOVE_STO_IND:   TYX                                 ; X <- register offset
+                            BEQ     __XC816_DATAMOVE_STO_SPCL   ; RD == 0, special dests
                             PHP                                 ; Save bit mode
                             REP     #$20
                             DEC     RGSTRS, X                   ; RX--
@@ -130,8 +138,14 @@ __XC816_DATAMOVE_PREDEC_DONE:
                             LDA     R0                          ; A <- R0
                             STA     (RGSTRS, X)                 ; [RX] <- A = R0
                             RTS
-
-
+__XC816_DATAMOVE_STO_SPCL:  LDX     RBITMODE                    ; (0=8;1=16)
+                            LDA     R0                          ; Depending on mode, either the
+                                                                ; LSB or the full word will be
+                                                                ; loaded.  The bit mode is our
+                                                                ; offset to FLAGS or PC, so we store
+                            STA     RFLAGS, X                   ; the accum there
+                            RTS
+                            
 __XC816_DATAMOVE_STO_MEM:   TYX                                 ; X <- register offset
                             REP     #$20                        ; Force 16-bit A
                             LDA     (RPC)                       ; A <- address from (PC)
